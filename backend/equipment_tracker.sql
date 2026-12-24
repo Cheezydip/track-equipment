@@ -18,8 +18,14 @@ CREATE TABLE IF NOT EXISTS equipment (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Sample ROV items for testing
-INSERT INTO equipment (name, type, status) VALUES
-('ROV-Alpha Thruster', 'Propulsion', 'Available'),
-('Subsea HD Camera', 'Optics', 'In Use'),
-('Sonar Module Mk2', 'Sensor', 'Maintenance');
+-- Sample ROV items for testing (seeded only when the table is empty)
+INSERT INTO equipment (name, type, status)
+SELECT seed.name, seed.type, seed.status
+FROM (
+    SELECT 'ROV-Alpha Thruster' AS name, 'Propulsion' AS type, 'Available' AS status
+    UNION ALL
+    SELECT 'Subsea HD Camera', 'Optics', 'In Use'
+    UNION ALL
+    SELECT 'Sonar Module Mk2', 'Sensor', 'Maintenance'
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM equipment LIMIT 1);
