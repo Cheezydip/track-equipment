@@ -11,7 +11,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  // Local MySQL 8 uses caching_sha2_password over non-TLS connections
+
   allowPublicKeyRetrieval: true,
 });
 

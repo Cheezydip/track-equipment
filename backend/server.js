@@ -15,10 +15,7 @@ const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: {
-    origin: CLIENT_ORIGIN,
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  },
+  cors: { origin: CLIENT_ORIGIN },
 });
 
 app.use(cors({ origin: CLIENT_ORIGIN }));
@@ -105,6 +102,16 @@ function shutdown() {
   })());
 }
 
+async function ensureUsersEmailColumn(conn) {
+  const [tables] = await conn.query("SHOW TABLES LIKE 'users'");
+  if (!tables.length) return;
+  const [cols] = await conn.query("SHOW COLUMNS FROM users LIKE 'email'");
+  if (!cols.length) {
+    await conn.query('ALTER TABLE users ADD COLUMN email VARCHAR(255) NULL UNIQUE AFTER username');
+    console.log('Added missing email column to users table');
+  }
+}
+
 async function start() {
   const abort = async (label, err) => {
     console.error(`${label}:`, formatError(err));
@@ -120,7 +127,11 @@ async function start() {
 
   try {
     const conn = await pool.getConnection();
-    conn.release();
+    try {
+      await ensureUsersEmailColumn(conn);
+    } finally {
+      conn.release();
+    }
     console.log('Connected to MySQL');
   } catch (err) {
     return abort('Failed to connect to MySQL', err);
