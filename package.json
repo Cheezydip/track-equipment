@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node backend/server.js",
+    "backend": "nodemon --watch backend --watch .env backend/server.js",
+    "frontend": "npm --prefix frontend run dev",
+    "dev": "node dev.js"
   },
   "repository": {
     "type": "git",
